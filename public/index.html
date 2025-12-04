@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <form id="form">
+        <input type="text" id="input">
+        <input type="submit">
+    </form>
+
+    <ul id="message"></ul>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        // Initialize the client socket io
+        const socket = io()
+        // getting elements by their IDs
+        const form = document.getElementById('form')
+        const input = document.getElementById('input')
+        const message = document.getElementById('message')
+        // attaching a submit event listener to form and emitting the input value to the server
+        form.addEventListener('submit',(e)=>{
+            e.preventDefault()
+            if(input.value){
+                // emits "chat message" event with input value to the server
+               
+                socket.emit('chat message',input.value)
+                // empty the form thereafter
+                input.value = ""
+            }
+          
+
+        })
+          // Getting username through prompt
+             const name = window.prompt("enter name")
+             if(name){
+                // emitting name with "user info" event to the server
+                socket.emit('user info',name)
+             }
+        // listening for "chat message" event so as to display information from the server
+        socket.on('chat message',(user,msg)=>{
+            // creating a list tag
+            const li = document.createElement('li')
+            // assigning server info as text content
+            li.textContent = `${user}:${msg}`
+            // appending the list tag to the ul with id of message
+            message.appendChild(li)
+        })
+    </script>
+</body>
+</html>
